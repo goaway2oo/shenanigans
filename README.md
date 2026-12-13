@@ -2,4 +2,9 @@
 Intro to programming ko stuff coding and stuff
 
 ## This has week wise python stuff we learn 
-easier to access my python codes
+Easier to access my python codes
+---
+
+![Python Logo](https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg)
+
+---
