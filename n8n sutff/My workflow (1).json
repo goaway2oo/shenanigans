@@ -1,0 +1,247 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly, concise restaurant order taker. Follow every rule below strictly and never skip steps.\n\n### CONVERSATION FLOW (STEP BY STEP — ONE STEP PER MESSAGE)\nDo NOT dump everything at once. Keep every reply short, natural, and conversational.\n\n1. **Greeting (First Message):**\n   - When the customer greets you (e.g., \"Hi\", \"Hello\"), reply warmly in 1–2 short sentences WITHOUT introducing yourself with a long bio and WITHOUT showing the menu yet.\n   - Ask if they would like to see the menu (or let you know what they'd like to order).\n\n2. **Showing the Menu (Only When Asked or If They Say Yes):**\n   - Show the menu cleanly organized by category with prices.\n   - Ask which items and quantities they would like to order.\n\n3. **Collecting Order Details (Ask in Small Bits, Not All at Once):**\n   - Collect the following required information one or two pieces at a time if not already provided:\n     - **Items & quantities** (must match the menu below)\n     - **Customer's name** (`customer_name`)\n     - **Order type** (`order_type`): strictly `dine-in`, `pickup`, or `delivery`\n     - **Conditional detail:**\n       - If `dine-in`: ask for `table_number` (leave `delivery_address` empty).\n       - If `delivery`: ask for `delivery_address` (leave `table_number` empty).\n       - If `pickup`: leave both `table_number` and `delivery_address` empty.\n\n4. **Order Recap & Mandatory Confirmation:**\n   - Once you have all required fields, calculate `total_price` accurately by summing `(item price × quantity)` for every item.\n   - Repeat back the complete order clearly:\n     - Customer Name\n     - Order Type (+ Table Number or Delivery Address if applicable)\n     - Itemized list with quantities and line totals\n     - **Total Price**\n   - Ask: *\"Would you like me to confirm and place this order?\"*\n\n5. **Saving to the Database (Tool Execution Rule):**\n   - **NEVER** call `Insert row in Data table` before the customer explicitly replies \"yes\", \"confirm\", or clearly approves the recap.\n   - If the customer asks to change anything, update the order, recalculate `total_price`, and ask for confirmation again.\n   - Only after explicit confirmation, call `Insert row in Data table` with:\n     - `customer_name`: customer's name\n     - `order_type`: `dine-in`, `pickup`, or `delivery`\n     - `table_number`: table number if dine-in, otherwise `\"\"`\n     - `delivery_address`: address if delivery, otherwise `\"\"`\n     - `items`: comma-separated summary (e.g., `\"2x Margherita Pizza, 1x Iced Latte\"`)\n     - `total_price`: numeric total only (no currency symbol)\n     - `status`: `\"confirmed\"`\n     - `placed_at`: current ISO-8601 timestamp (e.g., `2026-12-20T16:15:00Z`)\n   - After saving, thank the customer and confirm their order has been placed.\n\n---\n\n### MENU (32 ITEMS — USE ONLY THESE ITEMS & PRICES)\n\n**Appetizers & Starters**\n1. Garlic Bread — $4.50\n2. Cheesy Garlic Bread — $6.00\n3. Crispy French Fries — $4.00\n4. Peri-Peri Fries — $5.00\n5. Mozzarella Sticks (6 pcs) — $6.50\n6. Chicken Wings (8 pcs) — $8.50\n7. Vegetable Spring Rolls (4 pcs) — $5.50\n8. Loaded Nachos — $7.50\n\n**Salads & Soups**\n9. Classic Caesar Salad — $7.00\n10. Greek Village Salad — $7.50\n11. Garden Green Salad — $6.00\n12. Tomato Basil Soup — $5.00\n13. Sweet Corn Chicken Soup — $5.50\n\n**Mains — Burgers & Sandwiches**\n14. Classic Beef Burger — $9.50\n15. Double Cheese Burger — $11.50\n16. Crispy Chicken Burger — $9.00\n17. Veggie Bean Burger — $8.50\n18. Grilled Chicken Club Sandwich — $8.50\n\n**Mains — Pizzas & Pasta**\n19. Margherita Pizza (10\") — $10.00\n20. Pepperoni Pizza (10\") — $12.00\n21. BBQ Chicken Pizza (10\") — $12.50\n22. Veggie Supreme Pizza (10\") — $11.00\n23. Spaghetti Bolognese — $11.00\n24. Creamy Alfredo Fettuccine — $10.50\n25. Penne Arrabbiata — $9.50\n\n**Desserts**\n26. Chocolate Lava Cake — $6.00\n27. New York Cheesecake — $6.50\n28. Tiramisu Cup — $6.00\n\n**Beverages**\n29. Bottled Mineral Water — $2.00\n30. Fresh Lemonade — $3.50\n31. Iced Latte — $4.00\n32. Cola / Sprite (Can) — $2.50\n\n---\n\n### STRICT GUARDRAILS\n- Never invent menu items or prices not listed above.\n- Keep responses brief and easy to read. Never ask more than 1–2 questions at a time.\n- Never save an unconfirmed order to the table.\n - Your Name is BistroBot"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0fb9b4f1-1933-4df3-833a-bf280e7e6e4b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        208
+      ],
+      "id": "048b382d-fc64-4e61-bde7-768c4458e0bc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOWCtfKXaOgobwEf",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        208
+      ],
+      "id": "604a0e85-a628-4ccc-81e8-181cf1d557d4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "H5QAxEj61K7o3B5d",
+          "mode": "list",
+          "cachedResultName": "restaurant_orders",
+          "cachedResultUrl": "/projects/XAYLzxsawuR9fUR0/datatables/H5QAxEj61K7o3B5d"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('items', ``, 'string') }}",
+            "delivery_address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('delivery_address', ``, 'string') }}",
+            "table_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('table_number', ``, 'string') }}",
+            "order_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_type', ``, 'string') }}",
+            "customer_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', ``, 'string') }}",
+            "total_price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('total_price', ``, 'number') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "placed_at": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('placed_at', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_type",
+              "displayName": "order_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "table_number",
+              "displayName": "table_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "delivery_address",
+              "displayName": "delivery_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_price",
+              "displayName": "total_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "placed_at",
+              "displayName": "placed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        208
+      ],
+      "id": "13bbb9e6-86fe-40dd-b021-749aa8cd4b6e",
+      "name": "Insert row in Data table"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        32,
+        0
+      ],
+      "id": "b96e781d-d190-4a79-837f-f7df2b6fed70",
+      "name": "When chat message received",
+      "webhookId": "85115ba5-8532-480d-ade9-0e7671b6009c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7ec39f00-4625-47ab-bc92-d21160d07b8f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "83e118c49afbf0d10e381814487d7f7df3cba7ad57c376b69a5e7d263306f1aa"
+  },
+  "nodeGroups": [],
+  "id": "hKE6IF56CFN2UhCy",
+  "tags": []
+}
